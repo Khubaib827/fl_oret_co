@@ -9,14 +9,22 @@ export interface Product {
   name: string;
   slug: string;
   description: string;
-  price: number;
-  image: string;
 
+  // Default / starting price
+  price: number;
+
+  // Size-based prices
+  smallPrice?: number | null;
+  largePrice?: number | null;
+
+  // Available sizes
+  sizes?: string[];
+
+  image: string;
   categoryId: string;
   category: ProductCategory;
 
   colors: string[];
-
   stock: number;
   rating: number;
 
@@ -29,17 +37,28 @@ export interface CartItem {
   name: string;
   slug: string;
   description: string;
-  price: number;
-  image: string;
 
+  // Price of the selected variant
+  price: number;
+
+  // Original product prices
+  smallPrice?: number | null;
+  largePrice?: number | null;
+
+  // Available sizes
+  sizes?: string[];
+
+  image: string;
   categoryId: string;
   category: ProductCategory;
 
   colors: string[];
-
   stock: number;
   rating: number;
 
   quantity: number;
+
+  // Selected product options
   selectedColor: string;
+  selectedSize?: string;
 }

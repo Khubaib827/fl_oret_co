@@ -55,17 +55,30 @@ model Product {
 
   slug String @unique
 
+  // Controls the exact order products appear on the website
+  displayOrder Int @default(0)
+
   description String
 
+  // Default / starting price
   price Float
+
+  // Size-based prices
+  smallPrice Float?
+  largePrice Float?
+
+  // Available sizes
+  sizes String[] @default([])
 
   image String
 
+  // Available colors
   colors String[]
 
   stock Int
 
-  rating    Float    @default(0)
+  rating Float @default(0)
+
   createdAt DateTime @default(now())
 
   updatedAt DateTime @updatedAt
@@ -87,6 +100,13 @@ model CartItem {
   id String @id @default(cuid())
 
   quantity Int
+
+  // Price of the selected size / variant
+  price Float?
+
+  // Selected product options
+  selectedColor String?
+  selectedSize String?
 
   userId String
 
@@ -148,7 +168,12 @@ model OrderItem {
 
   quantity Int
 
+  // Price actually paid for this variant
   price Float
+
+  // Selected product options saved with the order
+  selectedColor String?
+  selectedSize String?
 
   orderId String
 

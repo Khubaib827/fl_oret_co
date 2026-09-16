@@ -15,23 +15,37 @@ import { Product } from "@/types/product";
 interface NewProduct {
   name: string;
   category: string;
+
   price: number;
+
+  smallPrice?: number | null;
+  largePrice?: number | null;
+
+  sizes?: string[];
+  colors?: string[];
+
   stock: number;
+
   description: string;
+
   image?: string;
 }
 
 interface ProductContextType {
   products: Product[];
 
-  addProduct: (product: NewProduct) => Promise<void>;
+  addProduct: (
+    product: NewProduct
+  ) => Promise<void>;
 
   updateProduct: (
     id: string,
     updates: Partial<Product>
   ) => Promise<void>;
 
-  removeProduct: (id: string) => Promise<void>;
+  removeProduct: (
+    id: string
+  ) => Promise<void>;
 
   getProductById: (
     id: string
@@ -113,8 +127,14 @@ export function ProductProvider({
       );
 
       if (!response.ok) {
+        const errorData =
+          await response
+            .json()
+            .catch(() => null);
+
         throw new Error(
-          "Failed to create product"
+          errorData?.error ||
+            "Failed to create product"
         );
       }
 
@@ -161,8 +181,14 @@ export function ProductProvider({
       );
 
       if (!response.ok) {
+        const errorData =
+          await response
+            .json()
+            .catch(() => null);
+
         throw new Error(
-          "Failed to update product"
+          errorData?.error ||
+            "Failed to update product"
         );
       }
 
@@ -206,8 +232,14 @@ export function ProductProvider({
       );
 
       if (!response.ok) {
+        const errorData =
+          await response
+            .json()
+            .catch(() => null);
+
         throw new Error(
-          "Failed to delete product"
+          errorData?.error ||
+            "Failed to delete product"
         );
       }
 

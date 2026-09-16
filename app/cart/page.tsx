@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+
 import useCart from "@/hooks/useCart";
 
 export default function CartPage() {
@@ -41,7 +43,7 @@ export default function CartPage() {
 
             <Link
               href="/products"
-              className="mt-8 inline-block rounded-xl bg-black px-8 py-3 font-semibold text-white transition hover:bg-gray-800"
+              className="mt-8 inline-block rounded-xl bg-[#123524] px-8 py-3 font-semibold text-white transition hover:bg-[#1b4d35]"
             >
               Continue Shopping
             </Link>
@@ -80,17 +82,19 @@ export default function CartPage() {
 
             {cart.map((item) => (
               <div
-                key={`${item.id}-${item.selectedColor ?? "default"}`}
+                key={`${item.id}-${item.selectedColor ?? "default"}-${item.selectedSize ?? "default"}`}
                 className="rounded-2xl bg-white p-5 shadow-sm"
               >
                 <div className="flex flex-col gap-5 sm:flex-row">
 
                   {/* Product Image */}
-                  <div className="h-32 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:w-32">
-                    <img
+                  <div className="relative h-32 w-full shrink-0 overflow-hidden rounded-xl bg-gray-100 sm:w-32">
+                    <Image
                       src={item.image}
                       alt={item.name}
-                      className="h-full w-full object-cover"
+                      fill
+                      sizes="128px"
+                      className="object-cover"
                     />
                   </div>
 
@@ -104,14 +108,27 @@ export default function CartPage() {
                           {item.name}
                         </h2>
 
-                        <p className="mt-1 text-lg font-semibold text-gray-900">
-                          ${item.price.toFixed(2)}
+                        <p className="mt-1 text-lg font-semibold text-[#123524]">
+                          Rs {item.price.toLocaleString()}
                         </p>
 
-                        {item.selectedColor && (
+                        {/* Size */}
+                        {item.selectedSize && (
                           <p className="mt-2 text-sm text-gray-500">
+                            Size:{" "}
+                            <span className="font-medium text-gray-700">
+                              {item.selectedSize}
+                            </span>
+                          </p>
+                        )}
+
+                        {/* Color */}
+                        {item.selectedColor && (
+                          <p className="mt-1 text-sm text-gray-500">
                             Color:{" "}
-                            {item.selectedColor}
+                            <span className="font-medium text-gray-700">
+                              {item.selectedColor}
+                            </span>
                           </p>
                         )}
                       </div>
@@ -143,7 +160,8 @@ export default function CartPage() {
                               item.quantity - 1
                             )
                           }
-                          className="px-4 py-2 text-lg transition hover:bg-gray-100"
+                          disabled={item.quantity <= 1}
+                          className="px-4 py-2 text-lg transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
                           aria-label={`Decrease quantity of ${item.name}`}
                         >
                           −
@@ -171,11 +189,11 @@ export default function CartPage() {
 
                       {/* Item Total */}
                       <p className="text-lg font-semibold text-gray-900">
-                        $
+                        Rs{" "}
                         {(
                           item.price *
                           item.quantity
-                        ).toFixed(2)}
+                        ).toLocaleString()}
                       </p>
 
                     </div>
@@ -209,7 +227,7 @@ export default function CartPage() {
                 <span>Subtotal</span>
 
                 <span>
-                  ${totalPrice.toFixed(2)}
+                  Rs {totalPrice.toLocaleString()}
                 </span>
               </div>
 
@@ -220,7 +238,7 @@ export default function CartPage() {
                 <span>
                   {shippingCost === 0
                     ? "Free"
-                    : `$${shippingCost.toFixed(2)}`}
+                    : `Rs ${shippingCost.toLocaleString()}`}
                 </span>
               </div>
 
@@ -229,7 +247,7 @@ export default function CartPage() {
                 <span>Tax</span>
 
                 <span>
-                  ${tax.toFixed(2)}
+                  Rs {tax.toLocaleString()}
                 </span>
               </div>
 
@@ -239,7 +257,7 @@ export default function CartPage() {
                   <span>Total</span>
 
                   <span>
-                    ${grandTotal.toFixed(2)}
+                    Rs {grandTotal.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -249,7 +267,7 @@ export default function CartPage() {
             {/* Checkout */}
             <Link
               href="/checkout"
-              className="mt-6 block w-full rounded-xl bg-black px-5 py-3 text-center font-semibold text-white transition hover:bg-gray-800"
+              className="mt-6 block w-full rounded-xl bg-[#123524] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#1b4d35]"
             >
               Proceed to Checkout
             </Link>
@@ -265,8 +283,8 @@ export default function CartPage() {
             {/* Free Shipping Message */}
             {totalPrice < 100 && (
               <p className="mt-5 text-center text-sm text-gray-500">
-                Add $
-                {(100 - totalPrice).toFixed(2)}{" "}
+                Add Rs{" "}
+                {(100 - totalPrice).toLocaleString()}{" "}
                 more to get free shipping.
               </p>
             )}

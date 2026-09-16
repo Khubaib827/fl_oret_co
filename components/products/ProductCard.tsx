@@ -3,12 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import {
-  ArrowRight,
-  Check,
-  Star,
-} from "lucide-react";
-
 import { Product } from "@/types/product";
 
 interface ProductCardProps {
@@ -18,130 +12,177 @@ interface ProductCardProps {
 export default function ProductCard({
   product,
 }: ProductCardProps) {
-  const isInStock = product.stock > 0;
+  const displayPrice =
+    product.smallPrice ??
+    product.price;
 
   return (
-    <article className="group overflow-hidden rounded-3xl border border-[#123524]/10 bg-white shadow-[0_8px_30px_rgba(18,53,36,0.06)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_20px_45px_rgba(18,53,36,0.14)]">
+    <div className="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+      {/* Product Image */}
       <Link
         href={`/products/${product.id}`}
         className="block"
       >
-        <div className="relative h-72 overflow-hidden bg-[#f8f5ef] sm:h-80">
+        <div className="relative aspect-square overflow-hidden bg-gray-100">
           <Image
             src={product.image}
             alt={product.name}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover transition duration-700 ease-out group-hover:scale-105"
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className="object-cover transition duration-500 group-hover:scale-105"
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
+          {/* Out of Stock */}
+          {product.stock <= 0 && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+              <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-gray-900">
+                Out of Stock
+              </span>
+            </div>
+          )}
 
-          <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#123524] shadow-sm backdrop-blur">
-            {product.category.name}
-          </span>
-
-          <span
-            className={`absolute right-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold shadow-sm ${
-              isInStock
-                ? "bg-[#123524] text-white"
-                : "bg-red-100 text-red-700"
-            }`}
-          >
-            {isInStock
-              ? "In Stock"
-              : "Sold Out"}
-          </span>
-
-          <div className="absolute inset-x-4 bottom-4 translate-y-3 opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100">
-            <span className="flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-[#123524] shadow-lg">
-              View Details
-
-              <ArrowRight size={17} />
-            </span>
-          </div>
+          {/* Stock Badge */}
+          {product.stock > 0 &&
+            product.stock <= 5 && (
+              <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700 shadow-sm">
+                Only {product.stock} left
+              </span>
+            )}
         </div>
       </Link>
 
-      <div className="p-6">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-1">
-            <Star
-              size={16}
-              fill="currentColor"
-              className="text-[#c7a66b]"
-            />
+      {/* Product Information */}
+      <div className="p-5">
+        {/* Category */}
+        {product.category?.name && (
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#123524]">
+            {product.category.name}
+          </p>
+        )}
 
-            <span className="text-sm font-semibold text-[#123524]">
-              {product.rating.toFixed(1)}
-            </span>
-          </div>
-
-          <span className="text-xs text-gray-500">
-            {product.stock} available
-          </span>
-        </div>
-
+        {/* Product Name */}
         <Link
           href={`/products/${product.id}`}
         >
-          <h3 className="mt-4 font-serif text-xl font-bold text-[#123524] transition hover:text-[#c7a66b]">
+          <h2 className="line-clamp-2 text-lg font-semibold text-gray-900 transition hover:text-[#123524]">
             {product.name}
-          </h3>
+          </h2>
         </Link>
 
-        <p className="mt-3 line-clamp-2 text-sm leading-6 text-gray-600">
-          {product.description}
-        </p>
-
-        <div className="mt-5">
-          <p className="mb-2 text-xs font-medium uppercase tracking-[2px] text-gray-400">
-            Available Colors
+        {/* Description */}
+        {product.description && (
+          <p className="mt-2 line-clamp-2 text-sm leading-6 text-gray-500">
+            {product.description}
           </p>
+        )}
 
-          <div className="flex flex-wrap gap-2">
-            {product.colors.map(
-              (color) => (
-                <span
-                  key={color}
-                  className="rounded-full border border-[#123524]/10 bg-[#f8f5ef] px-3 py-1 text-xs font-medium text-[#123524]"
-                >
-                  {color}
-                </span>
-              )
+        {/* Rating */}
+        <div className="mt-3 flex items-center gap-2">
+          <div className="flex items-center">
+            {Array.from({
+              length: 5,
+            }).map((_, index) => (
+              <span
+                key={index}
+                className={
+                  index <
+                  Math.round(
+                    product.rating ?? 0
+                  )
+                    ? "text-yellow-400"
+                    : "text-gray-300"
+                }
+              >
+                ★
+              </span>
+            ))}
+          </div>
+
+          <span className="text-sm text-gray-500">
+            {product.rating
+              ? product.rating.toFixed(1)
+              : "0.0"}
+          </span>
+        </div>
+
+        {/* Colors */}
+        {product.colors &&
+          product.colors.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-medium text-gray-500">
+                Available Colors
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {product.colors.map(
+                  (color) => (
+                    <span
+                      key={color}
+                      className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs text-gray-600"
+                    >
+                      {color}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+
+        {/* Size Information */}
+        {product.sizes &&
+          product.sizes.length > 0 && (
+            <div className="mt-4">
+              <p className="mb-2 text-xs font-medium text-gray-500">
+                Sizes Available
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {product.sizes.map(
+                  (size) => (
+                    <span
+                      key={size}
+                      className="rounded-lg border border-gray-200 px-3 py-1 text-xs font-medium text-gray-700"
+                    >
+                      {size}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+
+        {/* Price */}
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <div>
+            {product.smallPrice != null &&
+              product.largePrice != null ? (
+              <>
+                <p className="text-xs text-gray-500">
+                  Starting from
+                </p>
+
+                <p className="text-xl font-bold text-[#123524]">
+                  Rs{" "}
+                  {displayPrice.toLocaleString()}
+                </p>
+              </>
+            ) : (
+              <p className="text-xl font-bold text-[#123524]">
+                Rs{" "}
+                {displayPrice.toLocaleString()}
+              </p>
             )}
           </div>
-        </div>
 
-        <div className="mt-6 flex items-end justify-between gap-4 border-t border-[#123524]/10 pt-5">
-          <div>
-            <p className="text-xs text-gray-500">
-              Starting from
-            </p>
-
-            <p className="mt-1 text-2xl font-bold text-[#123524]">
-              ${product.price.toFixed(2)}
-            </p>
-          </div>
-
+          {/* View Product */}
           <Link
             href={`/products/${product.id}`}
-            className="flex items-center gap-2 rounded-xl bg-[#123524] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1c4b35]"
+            className="rounded-xl bg-[#123524] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1b4d35]"
           >
-            Details
-
-            <ArrowRight size={16} />
+            View
           </Link>
         </div>
-
-        {isInStock && (
-          <div className="mt-4 flex items-center gap-2 text-xs font-medium text-green-700">
-            <Check size={15} />
-
-            Ready to order
-          </div>
-        )}
       </div>
-    </article>
+    </div>
   );
 }

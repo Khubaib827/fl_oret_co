@@ -100,8 +100,20 @@ export function CartProvider({
   /*
    * Add product to cart.
    *
-   * Products with different selected colors are
-   * treated as separate cart items.
+   * A cart item is considered the same only when:
+   * - Product ID matches
+   * - Selected color matches
+   * - Selected size matches
+   *
+   * This means:
+   *
+   * Bow & Bead / Black / Small
+   *
+   * and
+   *
+   * Bow & Bead / Black / Large
+   *
+   * remain separate cart items.
    */
   const addToCart = (
     product: Omit<CartItem, "quantity">,
@@ -113,18 +125,23 @@ export function CartProvider({
           (item) =>
             item.id === product.id &&
             item.selectedColor ===
-              product.selectedColor
+              product.selectedColor &&
+            item.selectedSize ===
+              product.selectedSize
         );
 
       if (existingItem) {
         return currentItems.map((item) =>
           item.id === product.id &&
           item.selectedColor ===
-            product.selectedColor
+            product.selectedColor &&
+          item.selectedSize ===
+            product.selectedSize
             ? {
                 ...item,
                 quantity:
                   item.quantity + quantity,
+                price: product.price,
               }
             : item
         );
@@ -146,6 +163,10 @@ export function CartProvider({
 
   /*
    * Remove all variants of a product by ID.
+   *
+   * Example:
+   * Removing Bow & Bead removes both Small
+   * and Large variants.
    */
   const removeFromCart = (id: string) => {
     setItems((currentItems) =>
@@ -160,7 +181,12 @@ export function CartProvider({
   };
 
   /*
-   * Update quantity for a product.
+   * Update quantity.
+   *
+   * The current API uses product ID, so all
+   * variants with that product ID are updated
+   * together if an existing cart page calls it
+   * this way.
    */
   const updateQuantity = (
     id: string,
@@ -194,6 +220,9 @@ export function CartProvider({
 
   /*
    * Total price.
+   *
+   * The price stored on each cart item is the
+   * price of its selected size.
    */
   const totalPrice = useMemo(() => {
     return items.reduce(

@@ -20,12 +20,36 @@ export default function ProductDetails({
     product.colors?.[0] ?? ""
   );
 
+  const [selectedSize, setSelectedSize] = useState(
+    product.sizes?.[0] ?? ""
+  );
+
   const [quantity, setQuantity] = useState(1);
 
+  const getPrice = () => {
+    if (
+      selectedSize.toLowerCase() === "small" &&
+      product.smallPrice !== null &&
+      product.smallPrice !== undefined
+    ) {
+      return product.smallPrice;
+    }
+
+    if (
+      selectedSize.toLowerCase() === "large" &&
+      product.largePrice !== null &&
+      product.largePrice !== undefined
+    ) {
+      return product.largePrice;
+    }
+
+    return product.price;
+  };
+
+  const currentPrice = getPrice();
+
   const decreaseQuantity = () => {
-    setQuantity((current) =>
-      Math.max(1, current - 1)
-    );
+    setQuantity((current) => Math.max(1, current - 1));
   };
 
   const increaseQuantity = () => {
@@ -41,7 +65,10 @@ export default function ProductDetails({
         name: product.name,
         slug: product.slug,
         description: product.description,
-        price: product.price,
+        price: currentPrice,
+        smallPrice: product.smallPrice,
+        largePrice: product.largePrice,
+        sizes: product.sizes,
         image: product.image,
         categoryId: product.categoryId,
         category: product.category,
@@ -49,10 +76,13 @@ export default function ProductDetails({
         stock: product.stock,
         rating: product.rating,
         selectedColor,
+        selectedSize,
       },
       quantity
     );
   };
+
+  const hasSizes = (product.sizes?.length ?? 0) > 0;
 
   return (
     <main className="min-h-screen bg-white">
@@ -78,14 +108,17 @@ export default function ProductDetails({
 
           {/* Product Information */}
           <div className="flex flex-col justify-center">
+            {/* Category */}
             <p className="mb-3 text-sm uppercase tracking-[2px] text-gray-500">
               {product.category?.name}
             </p>
 
+            {/* Product Name */}
             <h1 className="text-4xl font-semibold text-[#123524]">
               {product.name}
             </h1>
 
+            {/* Rating */}
             <div className="mt-4 flex items-center gap-2">
               <span className="text-yellow-500">
                 {"★".repeat(
@@ -98,16 +131,75 @@ export default function ProductDetails({
               </span>
             </div>
 
+            {/* Price */}
             <p className="mt-6 text-3xl font-semibold text-[#123524]">
-              ${product.price.toFixed(2)}
+              Rs {currentPrice.toLocaleString()}
             </p>
 
+            {/* Size Price Information */}
+            {hasSizes && (
+              <p className="mt-2 text-sm text-gray-500">
+                Select a size to see its price.
+              </p>
+            )}
+
+            {/* Description */}
             <p className="mt-6 leading-7 text-gray-600">
               {product.description}
             </p>
 
+            {/* Sizes */}
+            {hasSizes && (
+              <div className="mt-8">
+                <p className="mb-3 font-medium text-gray-900">
+                  Size:{" "}
+                  <span className="font-normal text-gray-600">
+                    {selectedSize}
+                  </span>
+                </p>
+
+                <div className="flex flex-wrap gap-3">
+                  {product.sizes?.map((size) => {
+                    const sizePrice =
+                      size.toLowerCase() === "small"
+                        ? product.smallPrice
+                        : size.toLowerCase() === "large"
+                          ? product.largePrice
+                          : product.price;
+
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() =>
+                          setSelectedSize(size)
+                        }
+                        className={`rounded-lg border px-5 py-3 text-sm transition ${
+                          selectedSize === size
+                            ? "border-[#123524] bg-[#123524] text-white"
+                            : "border-gray-300 text-gray-700 hover:border-[#123524]"
+                        }`}
+                      >
+                        <span className="font-medium">
+                          {size}
+                        </span>
+
+                        {sizePrice !== null &&
+                          sizePrice !== undefined && (
+                            <span className="ml-2">
+                              Rs{" "}
+                              {sizePrice.toLocaleString()}
+                            </span>
+                          )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* Colors */}
-            {product.colors?.length > 0 && (
+            {(product.colors?.length ?? 0) > 0 && (
               <div className="mt-8">
                 <p className="mb-3 font-medium text-gray-900">
                   Color:{" "}
@@ -117,7 +209,7 @@ export default function ProductDetails({
                 </p>
 
                 <div className="flex flex-wrap gap-3">
-                  {product.colors.map((color) => (
+                  {product.colors?.map((color) => (
                     <button
                       key={color}
                       type="button"
@@ -183,10 +275,13 @@ export default function ProductDetails({
               className="mt-6 w-full rounded-xl bg-[#123524] px-6 py-4 font-medium text-white transition hover:bg-[#1b4d35] disabled:cursor-not-allowed disabled:bg-gray-400"
             >
               {product.stock > 0
-                ? "Add to Cart"
+                ? `Add to Cart — Rs ${(
+                    currentPrice * quantity
+                  ).toLocaleString()}`
                 : "Out of Stock"}
             </button>
 
+            {/* Continue Shopping */}
             <Link
               href="/products"
               className="mt-3 block text-center text-sm text-gray-500 transition hover:text-[#123524]"

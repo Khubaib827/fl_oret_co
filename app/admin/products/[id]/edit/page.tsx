@@ -12,6 +12,22 @@ import { useParams, useRouter } from "next/navigation";
 import AdminLayout from "@/components/admin/AdminLayout";
 import useProducts from "@/hooks/useProducts";
 
+const AVAILABLE_COLORS = [
+  "Black",
+  "White",
+  "Maroon",
+  "Blue",
+  "Pink",
+  "Red",
+  "Green",
+  "Dark Pink",
+];
+
+const AVAILABLE_SIZES = [
+  "Small",
+  "Large",
+];
+
 export default function AdminEditProductPage() {
   const params = useParams();
   const router = useRouter();
@@ -33,38 +49,93 @@ export default function AdminEditProductPage() {
 
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
+
   const [price, setPrice] = useState("");
+  const [smallPrice, setSmallPrice] =
+    useState("");
+  const [largePrice, setLargePrice] =
+    useState("");
+
+  const [sizes, setSizes] = useState<
+    string[]
+  >([]);
+
+  const [colors, setColors] = useState<
+    string[]
+  >([]);
+
   const [stock, setStock] = useState("");
   const [description, setDescription] =
     useState("");
   const [image, setImage] = useState("");
+
   const [loading, setLoading] =
     useState(true);
 
-  /*
-   * Load product information into the form.
-   */
+  const [saving, setSaving] =
+    useState(false);
+
   useEffect(() => {
     if (!product) {
       return;
     }
 
     setName(product.name);
-    setCategory(product.category.name);
+
+    setCategory(
+      product.category?.name || ""
+    );
+
     setPrice(String(product.price));
+
+    setSmallPrice(
+      product.smallPrice != null
+        ? String(product.smallPrice)
+        : ""
+    );
+
+    setLargePrice(
+      product.largePrice != null
+        ? String(product.largePrice)
+        : ""
+    );
+
+    setSizes(product.sizes ?? []);
+
+    setColors(product.colors ?? []);
+
     setStock(String(product.stock));
+
     setDescription(
       product.description || ""
     );
+
     setImage(product.image || "");
 
     setLoading(false);
   }, [product]);
 
-  /*
-   * Handle product update.
-   */
-  const handleSubmit = (
+  const toggleSize = (size: string) => {
+    setSizes((currentSizes) =>
+      currentSizes.includes(size)
+        ? currentSizes.filter(
+            (item) => item !== size
+          )
+        : [...currentSizes, size]
+    );
+  };
+
+  const toggleColor = (color: string) => {
+    setColors((currentColors) =>
+      currentColors.includes(color)
+        ? currentColors.filter(
+            (item) => item !== color
+          )
+        : [...currentColors, color]
+    );
+  };
+
+  const handleSubmit = async (
     event: FormEvent<HTMLFormElement>
   ) => {
     event.preventDefault();
@@ -74,13 +145,24 @@ export default function AdminEditProductPage() {
     }
 
     const trimmedName = name.trim();
+
     const trimmedCategory =
       category.trim();
+
     const trimmedDescription =
       description.trim();
-    const trimmedImage = image.trim();
+
+    const trimmedImage =
+      image.trim();
 
     const numericPrice = Number(price);
+
+    const numericSmallPrice =
+      Number(smallPrice);
+
+    const numericLargePrice =
+      Number(largePrice);
+
     const numericStock = Number(stock);
 
     if (!trimmedName) {
@@ -100,6 +182,26 @@ export default function AdminEditProductPage() {
     }
 
     if (
+      smallPrice !== "" &&
+      (Number.isNaN(
+        numericSmallPrice
+      ) ||
+        numericSmallPrice < 0)
+    ) {
+      return;
+    }
+
+    if (
+      largePrice !== "" &&
+      (Number.isNaN(
+        numericLargePrice
+      ) ||
+        numericLargePrice < 0)
+    ) {
+      return;
+    }
+
+    if (
       stock === "" ||
       Number.isNaN(numericStock) ||
       numericStock < 0
@@ -107,30 +209,59 @@ export default function AdminEditProductPage() {
       return;
     }
 
-    /*
-     * Keep the existing category object.
-     *
-     * Product.category is a ProductCategory object,
-     * not a string.
-     */
-    updateProduct(product.id, {
-      name: trimmedName,
-      price: numericPrice,
-      stock: numericStock,
-      description: trimmedDescription,
-      image: trimmedImage,
-      category: {
-        ...product.category,
-        name: trimmedCategory,
-      },
-    });
+    try {
+      setSaving(true);
 
-    router.push("/admin/products");
+      await updateProduct(
+        product.id,
+        {
+          name: trimmedName,
+
+          price: numericPrice,
+
+          smallPrice:
+            smallPrice === ""
+              ? null
+              : numericSmallPrice,
+
+          largePrice:
+            largePrice === ""
+              ? null
+              : numericLargePrice,
+
+          sizes,
+
+          colors,
+
+          stock: numericStock,
+
+          description:
+            trimmedDescription,
+
+          image:
+            trimmedImage ||
+            "/placeholder-product.jpg",
+
+          category: {
+            ...product.category,
+            name: trimmedCategory,
+          },
+        }
+      );
+
+      router.push(
+        "/admin/products"
+      );
+    } catch (error) {
+      console.error(
+        "Failed to save product:",
+        error
+      );
+    } finally {
+      setSaving(false);
+    }
   };
 
-  /*
-   * Product ID is invalid.
-   */
   if (
     typeof productId !== "string" ||
     productId.length === 0
@@ -143,7 +274,8 @@ export default function AdminEditProductPage() {
           </h1>
 
           <p className="mt-2 text-gray-500">
-            The requested product ID is invalid.
+            The requested product ID is
+            invalid.
           </p>
 
           <Link
@@ -157,9 +289,6 @@ export default function AdminEditProductPage() {
     );
   }
 
-  /*
-   * Product data is still loading.
-   */
   if (loading && !product) {
     return (
       <AdminLayout>
@@ -174,9 +303,6 @@ export default function AdminEditProductPage() {
     );
   }
 
-  /*
-   * Product does not exist.
-   */
   if (!product) {
     return (
       <AdminLayout>
@@ -190,8 +316,8 @@ export default function AdminEditProductPage() {
           </h1>
 
           <p className="mt-2 text-gray-500">
-            This product does not exist or has
-            been removed.
+            This product does not exist or
+            has been removed.
           </p>
 
           <Link
@@ -205,10 +331,8 @@ export default function AdminEditProductPage() {
     );
   }
 
-  /*
-   * Product is guaranteed to exist from this point.
-   */
-  const isInStock = product.stock > 0;
+  const isInStock =
+    product.stock > 0;
 
   return (
     <AdminLayout>
@@ -234,7 +358,8 @@ export default function AdminEditProductPage() {
               </h1>
 
               <p className="mt-1 text-sm text-gray-500">
-                Update product information for FL_ORET.CO.
+                Update product information
+                for FL_ORET.CO.
               </p>
             </div>
           </div>
@@ -302,7 +427,9 @@ export default function AdminEditProductPage() {
                 type="text"
                 value={name}
                 onChange={(event) =>
-                  setName(event.target.value)
+                  setName(
+                    event.target.value
+                  )
                 }
                 placeholder="Enter product name"
                 required
@@ -324,51 +451,59 @@ export default function AdminEditProductPage() {
                 type="text"
                 value={category}
                 onChange={(event) =>
-                  setCategory(event.target.value)
+                  setCategory(
+                    event.target.value
+                  )
                 }
-                placeholder="e.g. Tote Bags"
+                placeholder="e.g. Handbags"
                 required
                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
               />
 
               <p className="mt-2 text-xs text-gray-500">
-                The category name will be updated while
-                keeping the existing category ID and slug.
+                The category name will be
+                updated while keeping the
+                existing category ID.
               </p>
             </div>
 
-            {/* Price + Stock */}
+            {/* Base Price + Stock */}
             <div className="grid gap-6 md:grid-cols-2">
-              {/* Price */}
+              {/* Base Price */}
               <div>
                 <label
                   htmlFor="price"
                   className="mb-2 block text-sm font-semibold text-gray-800"
                 >
-                  Price
+                  Base Price
                 </label>
 
                 <div className="relative">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500">
-                    $
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 font-medium text-gray-500">
+                    Rs
                   </span>
 
                   <input
                     id="price"
                     type="number"
                     min="0"
-                    step="0.01"
+                    step="1"
                     value={price}
                     onChange={(event) =>
                       setPrice(
                         event.target.value
                       )
                     }
-                    placeholder="0.00"
+                    placeholder="0"
                     required
-                    className="w-full rounded-xl border border-gray-200 py-3 pl-9 pr-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
+                    className="w-full rounded-xl border border-gray-200 py-3 pl-12 pr-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
                   />
                 </div>
+
+                <p className="mt-1 text-xs text-gray-400">
+                  Used when there is no
+                  size-specific price.
+                </p>
               </div>
 
               {/* Stock */}
@@ -398,7 +533,154 @@ export default function AdminEditProductPage() {
               </div>
             </div>
 
-            {/* Image URL */}
+            {/* Size Prices */}
+            <div className="rounded-2xl border border-gray-200 bg-gray-50 p-5">
+              <h2 className="text-lg font-semibold text-gray-900">
+                Size Prices
+              </h2>
+
+              <p className="mt-1 text-sm text-gray-500">
+                Set different prices for
+                Small and Large sizes.
+              </p>
+
+              <div className="mt-5 grid gap-5 md:grid-cols-2">
+                {/* Small Price */}
+                <div>
+                  <label
+                    htmlFor="smallPrice"
+                    className="mb-2 block text-sm font-semibold text-gray-800"
+                  >
+                    Small Price
+                  </label>
+
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-medium text-gray-500">
+                      Rs
+                    </span>
+
+                    <input
+                      id="smallPrice"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={smallPrice}
+                      onChange={(event) =>
+                        setSmallPrice(
+                          event.target.value
+                        )
+                      }
+                      placeholder="e.g. 4000"
+                      className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
+                    />
+                  </div>
+                </div>
+
+                {/* Large Price */}
+                <div>
+                  <label
+                    htmlFor="largePrice"
+                    className="mb-2 block text-sm font-semibold text-gray-800"
+                  >
+                    Large Price
+                  </label>
+
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 font-medium text-gray-500">
+                      Rs
+                    </span>
+
+                    <input
+                      id="largePrice"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={largePrice}
+                      onChange={(event) =>
+                        setLargePrice(
+                          event.target.value
+                        )
+                      }
+                      placeholder="e.g. 7500"
+                      className="w-full rounded-xl border border-gray-200 bg-white py-3 pl-12 pr-4 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Sizes */}
+            <div>
+              <label className="mb-3 block text-sm font-semibold text-gray-800">
+                Available Sizes
+              </label>
+
+              <div className="flex flex-wrap gap-3">
+                {AVAILABLE_SIZES.map(
+                  (size) => {
+                    const selected =
+                      sizes.includes(size);
+
+                    return (
+                      <button
+                        key={size}
+                        type="button"
+                        onClick={() =>
+                          toggleSize(size)
+                        }
+                        className={`rounded-xl border px-5 py-3 text-sm font-semibold transition ${
+                          selected
+                            ? "border-black bg-black text-white"
+                            : "border-gray-200 bg-white text-gray-700 hover:border-black"
+                        }`}
+                      >
+                        {size}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+
+              <p className="mt-2 text-xs text-gray-400">
+                Select no sizes for a
+                one-size product.
+              </p>
+            </div>
+
+            {/* Colors */}
+            <div>
+              <label className="mb-3 block text-sm font-semibold text-gray-800">
+                Available Colors
+              </label>
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {AVAILABLE_COLORS.map(
+                  (color) => {
+                    const selected =
+                      colors.includes(color);
+
+                    return (
+                      <button
+                        key={color}
+                        type="button"
+                        onClick={() =>
+                          toggleColor(color)
+                        }
+                        className={`rounded-xl border px-4 py-3 text-sm font-medium transition ${
+                          selected
+                            ? "border-[#123524] bg-[#123524] text-white"
+                            : "border-gray-200 bg-white text-gray-700 hover:border-[#123524]"
+                        }`}
+                      >
+                        {color}
+                      </button>
+                    );
+                  }
+                )}
+              </div>
+            </div>
+
+            {/* Image */}
             <div>
               <label
                 htmlFor="image"
@@ -412,14 +694,17 @@ export default function AdminEditProductPage() {
                 type="url"
                 value={image}
                 onChange={(event) =>
-                  setImage(event.target.value)
+                  setImage(
+                    event.target.value
+                  )
                 }
                 placeholder="https://example.com/product-image.jpg"
                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-black focus:ring-1 focus:ring-black"
               />
 
               <p className="mt-2 text-xs text-gray-500">
-                Optional. Enter a publicly accessible image URL.
+                Optional. You can add the
+                product pictures later.
               </p>
             </div>
 
@@ -489,7 +774,8 @@ export default function AdminEditProductPage() {
                   </p>
 
                   <p className="mt-1 break-all text-sm font-medium text-gray-700">
-                    {product.category.slug}
+                    {product.category?.slug ||
+                      "—"}
                   </p>
                 </div>
 
@@ -499,7 +785,8 @@ export default function AdminEditProductPage() {
                   </p>
 
                   <p className="mt-1 break-all text-sm font-medium text-gray-700">
-                    {product.category.id}
+                    {product.category?.id ||
+                      product.categoryId}
                   </p>
                 </div>
 
@@ -509,7 +796,9 @@ export default function AdminEditProductPage() {
                   </p>
 
                   <p className="mt-1 text-sm font-medium text-gray-700">
-                    {product.rating.toFixed(1)}
+                    {(
+                      product.rating ?? 0
+                    ).toFixed(1)}
                   </p>
                 </div>
               </div>
@@ -526,9 +815,12 @@ export default function AdminEditProductPage() {
 
               <button
                 type="submit"
-                className="rounded-xl bg-black px-6 py-3 font-semibold text-white transition hover:bg-gray-800"
+                disabled={saving}
+                className="rounded-xl bg-black px-6 py-3 font-semibold text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save Changes
+                {saving
+                  ? "Saving..."
+                  : "Save Changes"}
               </button>
             </div>
           </form>
