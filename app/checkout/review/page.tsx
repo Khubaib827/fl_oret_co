@@ -303,13 +303,13 @@ export default function ReviewOrderPage() {
                       )}
 
                       <p className="mt-1 text-sm text-gray-500">
-                        ${item.price.toFixed(2)} each
+                        Rs {item.price.toFixed(2)} each
                       </p>
 
                     </div>
 
                     <p className="shrink-0 font-semibold text-gray-900">
-                      $
+                      Rs{" "}
                       {(
                         item.price *
                         item.quantity
@@ -355,10 +355,7 @@ export default function ReviewOrderPage() {
                 </span>
 
                 <span>
-                  $
-                  {checkout.subtotal.toFixed(
-                    2
-                  )}
+                  Rs {checkout.subtotal.toFixed(2)}
                 </span>
 
               </div>
@@ -370,10 +367,7 @@ export default function ReviewOrderPage() {
                 </span>
 
                 <span>
-                  $
-                  {checkout.shippingCost.toFixed(
-                    2
-                  )}
+                  Rs {checkout.shippingCost.toFixed(2)}
                 </span>
 
               </div>
@@ -385,10 +379,7 @@ export default function ReviewOrderPage() {
                 </span>
 
                 <span>
-                  $
-                  {checkout.tax.toFixed(
-                    2
-                  )}
+                  Rs {checkout.tax.toFixed(2)}
                 </span>
 
               </div>
@@ -402,10 +393,7 @@ export default function ReviewOrderPage() {
                 </span>
 
                 <span>
-                  $
-                  {checkout.total.toFixed(
-                    2
-                  )}
+                  Rs {checkout.total.toFixed(2)}
                 </span>
 
               </div>

@@ -39,9 +39,7 @@ export default function CheckoutPage() {
     totalPrice + shippingCost + tax;
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement
-    >
+    e: React.ChangeEvent<HTMLInputElement>
   ) => {
     setForm({
       ...form,
@@ -254,7 +252,9 @@ export default function CheckoutPage() {
           <div className="space-y-3">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span>${totalPrice.toFixed(2)}</span>
+              <span>
+                Rs {totalPrice.toFixed(2)}
+              </span>
             </div>
 
             <div className="flex justify-between">
@@ -262,22 +262,24 @@ export default function CheckoutPage() {
               <span>
                 {shippingCost === 0
                   ? "Free"
-                  : `$${shippingCost.toFixed(
-                      2
-                    )}`}
+                  : `Rs ${shippingCost.toFixed(2)}`}
               </span>
             </div>
 
             <div className="flex justify-between">
               <span>Tax</span>
-              <span>${tax.toFixed(2)}</span>
+              <span>
+                Rs {tax.toFixed(2)}
+              </span>
             </div>
 
             <hr />
 
             <div className="flex justify-between text-xl font-bold">
               <span>Total</span>
-              <span>${total.toFixed(2)}</span>
+              <span>
+                Rs {total.toFixed(2)}
+              </span>
             </div>
           </div>
         </div>

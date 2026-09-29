@@ -25,8 +25,8 @@ const defaultSettings: Settings = {
   storeName: "Floret",
   email: "",
   phone: "",
-  currency: "USD",
-  currencySymbol: "$",
+  currency: "PKR",
+  currencySymbol: "Rs",
   theme: "light",
 };
 

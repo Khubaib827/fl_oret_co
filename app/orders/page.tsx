@@ -94,7 +94,7 @@ function OrdersContent() {
                     </p>
 
                     <p className="mt-1 text-lg font-bold">
-                      ${order.total.toFixed(2)}
+                      Rs {order.total.toFixed(2)}
                     </p>
                   </div>
 

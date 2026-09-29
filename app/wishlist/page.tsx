@@ -43,7 +43,7 @@ export default function WishlistPage() {
                 </h2>
 
                 <p className="font-bold">
-                  ${item.price}
+                  Rs {item.price}
                 </p>
               </div>
             ))}

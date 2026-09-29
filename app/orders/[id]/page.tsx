@@ -155,11 +155,11 @@ function OrderDetailsContent() {
                     <div className="text-right">
 
                       <p className="text-sm text-gray-500">
-                        ${item.price.toFixed(2)} each
+                        Rs {item.price.toFixed(2)} each
                       </p>
 
                       <p className="font-semibold">
-                        $
+                        Rs{" "}
                         {(
                           item.price *
                           item.quantity
@@ -210,7 +210,7 @@ function OrderDetailsContent() {
                   <span>Subtotal</span>
 
                   <span>
-                    ${order.subtotal.toFixed(2)}
+                    Rs {order.subtotal.toFixed(2)}
                   </span>
                 </div>
 
@@ -218,7 +218,7 @@ function OrderDetailsContent() {
                   <span>Shipping</span>
 
                   <span>
-                    ${order.shippingCost.toFixed(2)}
+                    Rs {order.shippingCost.toFixed(2)}
                   </span>
                 </div>
 
@@ -226,7 +226,7 @@ function OrderDetailsContent() {
                   <span>Tax</span>
 
                   <span>
-                    ${order.tax.toFixed(2)}
+                    Rs {order.tax.toFixed(2)}
                   </span>
                 </div>
 
@@ -236,7 +236,7 @@ function OrderDetailsContent() {
                   <span>Total</span>
 
                   <span>
-                    ${order.total.toFixed(2)}
+                    Rs {order.total.toFixed(2)}
                   </span>
                 </div>
 
